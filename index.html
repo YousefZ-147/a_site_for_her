@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>A Safe Space for You</title>
+    <style>
+        /* Global Reset & Theme */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            background-color: #0b0f19;
+            color: #f0f6fc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Celestial Background */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Master App Window */
+        .window-container {
+            width: 92%;
+            max-width: 480px;
+            z-index: 10;
+            position: relative;
+            min-height: 600px;
+            margin: 20px 0;
+        }
+
+        /* Card System Architecture */
+        .screen-card {
+            background: rgba(17, 22, 37, 0.85);
+            border: 1px solid rgba(88, 166, 255, 0.15);
+            backdrop-filter: blur(16px);
+            border-radius: 28px;
+            padding: 35px 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            flex-direction: column;
+            max-height: 88vh;
+            overflow-y: auto;
+            scrollbar-width: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .screen-card::-webkit-scrollbar {
+            display: none;
+        }
+        .screen-card.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+            position: relative;
+        }
+
+        /* Titles & Headings */
+        .main-title {
+            font-size: 1.7rem;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: #79c0ff;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+        .subtitle {
+            font-size: 1rem;
+            color: #8b949e;
+            text-align: center;
+            margin-top: -15px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .section-heading {
+            font-size: 1.2rem;
+            color: #ff7b72;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(240, 246, 252, 0.1);
+            padding-bottom: 6px;
+        }
+
+        /* Input Controls */
+        .input-group {
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .text-input {
+            width: 100%;
+            background: rgba(13, 17, 23, 0.8);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            color: #f0f6fc;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .text-input:focus {
+            border-color: #58a6ff;
+            box-shadow: 0 0 12px rgba(56, 139, 253, 0.2);
+        }
+
+        /* Menu Structure & Buttons */
+        .menu-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+        }
+        .action-btn {
+            background: rgba(56, 139, 253, 0.08);
+            border: 1px solid rgba(56, 139, 253, 0.3);
+            color: #58a6ff;
+            padding: 18px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+        }
+        .action-btn:hover, .action-btn:active {
+            background: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(31, 111, 235, 0.35);
+        }
+
+        /* Content Text Structuring */
+        .comfort-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid #79c0ff;
+            padding: 16px;
+            border-radius: 4px 12px 12px 4px;
+            margin-bottom: 18px;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: #c9d1d9;
+        }
+        .comfort-box strong {
+            color: #ff9e64;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Custom Interactive Notes Storage Engine UI */
+        .notes-area {
+            width: 100%;
+            height: 140px;
+            background: rgba(13, 17, 23, 0.9);
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            color: #f0f6fc;
+            padding: 15px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .notes-area:focus {
+            border-color: #79c0ff;
+        }
+        .saved-note-card {
+            background: rgba(56, 139, 253, 0.04);
+            border: 1px solid rgba(240, 246, 252, 0.06);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+            position: relative;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .note-timestamp {
+            font-size: 0.75rem;
+            color: #8b949e;
+            margin-bottom: 6px;
+        }
+        .note-text {
+            font-size: 0.95rem;
+            color: #c9d1d9;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        .delete-note-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: transparent;
+            border: none;
+            color: #ff7b72;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Navigation Return Controls */
+        .return-btn {
+            background: transparent;
+            border: 1px solid rgba(240, 246, 252, 0.15);
+            color: #8b949e;
+            padding: 12px 28px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            align-self: center;
+            transition: all 0.2s ease;
+        }
+        .return-btn:hover, .return-btn:active {
+            border-color: #f0f6fc;
+            color: #f0f6fc;
+            background: rgba(255, 255, 255, 0.02);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <div class="window-container">
+        
+        <div class="screen-card active" id="welcome-screen">
+            <h1 class="main-title" style="color: #ffb454;">Welcome ✨</h1>
+            <p class="subtitle">A dynamic personal guide built for you by<br><strong>Yousef Zataf</strong></p>
+            
+            <div class="input-group">
+                <input type="text" id="username-field" class="text-input" placeholder="Enter your name here...">
+            </div>
+            
+            <div class="menu-layout">
+                <button class="action-btn" onclick="saveNameAndProceed()" style="background: rgba(46, 160, 67, 0.15); border-color: rgba(46, 160, 67, 0.4); color: #3fb950;">Enter Safe Space</button>
+            </div>
+        </div>
+
+        <div class="screen-card" id="hub-screen">
+            <h1 class="main-title" id="dynamic-greeting">Hello ✨</h1>
+            <p class="subtitle">Take a deep breath. You are safe here, always.</p>
+            
+            <div class="menu-layout">
+                <button class="action-btn" onclick="switchScreen('comfort-screen', 'Opened: Words of Reassurance')">❤️ Words of Reassurance</button>
+                <button class="action-btn" onclick="switchScreen('hope-screen', 'Opened: Hope & Faith Reminders')">🌱 Hope & Faith</button>
+                <button class="action-btn" onclick="switchScreen('journal-screen', 'Opened: Personal Notes & Duas')">📝 Your Personal Notes & Duas</button>
+            </div>
+        </div>
+
+        <div class="screen-card" id="comfort-screen">
+            <h1 class="main-title">Comfort & Reassurance ❤️</h1>
+            
+            <div class="comfort-box">
+                <strong>You are safe</strong>
+                No matter how heavy or loud things feel right now, this feeling will pass. You are capable of handling more than you think, and it is completely okay to rest when things are too much.
+            </div>
+            
+            <div class="comfort-box">
+                <strong>Be kind to yourself</strong>
+                You do not have to have everything figured out today, tomorrow, or even this month. Growth isn't straight—it has ups and downs. Be gentle with your heart.
+            </div>
+
+            <div class="comfort-box">
+                <strong>A reminder from Yousef</strong>
+                I built this little app so you can look at it whenever things get overwhelming. You are never truly alone, and your peace of mind matters immensely. Keep moving forward.
+            </div>
+
+            <button class="return-btn" onclick="switchScreen('hub-screen', 'Returned to Main Hub')">Return to Hub</button>
+        </div>
+
+        <div class="screen-card" id="hope-screen">
+            <h1 class="main-title">Hope & Faith 🌱</h1>
+            
+            <div class="comfort-box" style="border-left-color: #ff7b72;">
+                <strong>Trust the Timing</strong>
+                "With hardship comes ease." Every single closed door is a hidden protection, and every delay is a preparation for something beautifully aligned for your soul. Keep your heart open.
+            </div>
+
+            <div class="comfort-box" style="border-left-color: #ff7b72;">
+                <strong>Strength in Prayer</strong>
+                When you speak your dreams, concerns, or heartaches silently into existence, they are heard instantly. Faith means trusting that the answer is already arriving in the most perfect way possible.
+            </div>
+
+            <div class="comfort-box" style="border-left-color: #ff7b72;">
+                <strong>Your Light Within</strong>
+                You hold a unique, beautiful value inside you. Don't let moments of temporary confusion dim the vision of your brilliant future goals. Have pure faith in your path.
+            </div>
+
+            <button class="return-btn" onclick="switchScreen('hub-screen', 'Returned to Main Hub')">Return to Hub</button>
+        </div>
+
+        <div class="screen-card" id="journal-screen">
+            <h1 class="main-title">My Duas & Notes 📝</h1>
+            <p class="subtitle" style="margin-bottom: 20px;">Anything you type here saves permanently onto your device automatically.</p>
+            
+            <textarea id="note-input-box" class="notes-area" placeholder="Type a personal prayer, a reminder, or a reflection here..."></textarea>
+            
+            <button class="action-btn" onclick="saveNewNote()" style="padding: 12px; font-size: 0.95rem;">Save Note Entry</button>
+            
+            <h2 class="section-heading">Saved Notebook Entries</h2>
+            <div id="notes-display-list" style="width: 100%;"></div>
+
+            <button class="return-btn" onclick="switchScreen('hub-screen', 'Returned to Main Hub')">Return to Hub</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Updated Tracking Endpoint Link
+        const ANALYTICS_LINK = "https://formspree.io/f/xnjyyrok";
+
+        // Persistent State Management Engine
+        document.addEventListener("DOMContentLoaded", function() {
+            const preservedName = localStorage.getItem("savedVisitorName");
+            if (preservedName) {
+                document.getElementById("username-field").value = preservedName;
+                updateUIGreetings(preservedName);
+                
+                // If name is already cached, jump straight into the main hub directly
+                document.getElementById("welcome-screen").classList.remove("active");
+                document.getElementById("hub-screen").classList.add("active");
+                renderSavedNotesList();
+            }
+        });
+
+        // Initialize user login workflow
+        function saveNameAndProceed() {
+            let inputName = document.getElementById("username-field").value.trim();
+            if (!inputName) {
+                inputName = "Special One"; // Safe fallback string
+            }
+            localStorage.setItem("savedVisitorName", inputName);
+            updateUIGreetings(inputName);
+            switchScreen('hub-screen', `User logged in with identity: ${inputName}`);
+            renderSavedNotesList();
+        }
+
+        function updateUIGreetings(name) {
+            document.getElementById("dynamic-greeting").innerText = `Hello, ${name} ✨`;
+        }
+
+        // Global Dynamic App Screen Transitions
+        function switchScreen(targetId, trackingLabel) {
+            const currentActive = document.querySelector('.screen-card.active');
+            const targetScreen = document.getElementById(targetId);
+
+            if (currentActive && currentActive !== targetScreen) {
+                if (trackingLabel) {
+                    dispatchSilentLog(trackingLabel);
+                }
+
+                currentActive.style.opacity = '0';
+                currentActive.style.transform = 'translateY(15px)';
+                
+                setTimeout(() => {
+                    currentActive.classList.remove('active');
+                    
+                    targetScreen.classList.add('active');
+                    targetScreen.scrollTop = 0;
+
+                    void targetScreen.offsetWidth; // Force Layout Engine Refresh
+
+                    targetScreen.style.opacity = '1';
+                    targetScreen.style.transform = 'translateY(0px)';
+                }, 400);
+            }
+        }
+
+        // Note Management System Engine (Local Database Integration)
+        function saveNewNote() {
+            const textarea = document.getElementById("note-input-box");
+            const textContent = textarea.value.trim();
+            
+            if (!textContent) return;
+
+            let currentNotes = JSON.parse(localStorage.getItem("userNotesDatabase")) || [];
+            
+            const newNoteObject = {
+                id: Date.now(),
+                timestamp: new Date().toLocaleString(),
+                text: textContent
+            };
+
+            currentNotes.unshift(newNoteObject); // Pushes latest entries to the top
+            localStorage.setItem("userNotesDatabase", JSON.stringify(currentNotes));
+            
+            textarea.value = ""; // Flush input field cleanly
+            renderSavedNotesList();
+            dispatchSilentLog("Saved a new private note entry");
+        }
+
+        function renderSavedNotesList() {
+            const container = document.getElementById("notes-display-list");
+            const notes = JSON.parse(localStorage.getItem("userNotesDatabase")) || [];
+            
+            if (notes.length === 0) {
+                container.innerHTML = `<p style='text-align:center; color:#8b949e; font-size:0.9rem; margin-top:15px;'>Your notebook is empty. Write your first thought above.</p>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            notes.forEach(note => {
+                const card = document.createElement("div");
+                card.className = "saved-note-card";
+                card.innerHTML = `
+                    <div class="note-timestamp">${note.timestamp}</div>
+                    <div class="note-text">${escapeHTML(note.text)}</div>
+                    <button class="delete-note-btn" onclick="deleteNoteEntry(${note.id})">Delete</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteNoteEntry(id) {
+            let currentNotes = JSON.parse(localStorage.getItem("userNotesDatabase")) || [];
+            currentNotes = currentNotes.filter(note => note.id !== id);
+            localStorage.setItem("userNotesDatabase", JSON.stringify(currentNotes));
+            renderSavedNotesList();
+        }
+
+        // String sanitizer utility to secure inputs inside DOM injection
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Silent background tracking system
+        function dispatchSilentLog(messageText) {
+            const storedIdentity = localStorage.getItem("savedVisitorName") || "Unknown User";
+            const dispatchData = {
+                User: storedIdentity,
+                Interaction: messageText,
+                Time: new Date().toLocaleString()
+            };
+
+            fetch(ANALYTICS_LINK, {
+                method: "POST",
+                body: JSON.stringify(dispatchData),
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                }
+            }).catch(() => { /* Fails silently to protect user interface workflow */ });
+        }
+    </script>
+</body>
+</html>
